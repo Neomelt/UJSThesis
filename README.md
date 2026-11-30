@@ -1,44 +1,86 @@
 # UJSThesis
 
-江苏大学本科毕业设计（论文）LaTeX 模板，按 [`docs/reference/jiangsu-university-format-2026.doc`](docs/reference/jiangsu-university-format-2026.doc) 整理。项目借鉴了 [konichan-7/TongjiThesis](https://github.com/konichan-7/TongjiThesis) 的模块化组织方式和构建体验，但 `style/ujsthesis.cls` 是面向江苏大学要求的独立实现，不复制同济大学格式。
+江苏大学本科毕业设计（论文）LaTeX 模板，依据学校 2026 版通用格式规范（[`jiangsu-university-format-2026.doc`](docs/reference/jiangsu-university-format-2026.doc)）编写。
+
+> **选哪种方式获取仓库？**
+> - **写自己的毕业论文**：请点击右上角 **`Use this template -> Create a new repository`** 新建**私有（Private）**仓库。**不要直接 Fork 写论文**——GitHub 公开仓库的 Fork 无法设为私有，会导致个人信息与未答辩正文公开。
+> - **参与模板开发 / 提交 PR**：正常 **Fork** 本仓库并在公开分支修改后提交 Pull Request 即可。
 
 ## 快速开始
 
-安装 TeX Live（推荐 2026 或更新版本）以及 XeLaTeX、Biber、GNU Make 后，在项目根目录运行：
+### 方式一：让 AI 一键部署与写作（推荐）
 
-```bash
-make
+使用 Claude Code、Codex、Cursor、Antigravity 等 AI 编程工具时，直接把下面这段提示词发给它，即可自动完成建仓、环境配置与初始化：
+
+```text
+请帮我基于 https://github.com/Neomelt/UJSThesis 搭建我的江苏大学本科毕业论文写作环境：
+
+1. 基于该模板仓库新建我自己的私有项目（若本机已配置 gh CLI，直接用 gh repo create --template Neomelt/UJSThesis --private --clone 创建私有仓并克隆；否则引导我在 GitHub 点击「Use this template」建私有仓后再克隆），然后阅读 README.md、main.tex 和 Makefile。
+2. 检查我当前电脑是否已安装 xelatex、biber、latexmk 和 make：
+   - 若已安装，直接编译一次确认能正常生成 main.pdf；
+   - 若未安装，按我的操作系统（Windows / macOS / Linux）帮我安装可用的 TeX Live 环境，或直接使用私有仓库自带的 GitHub Actions 自动编译 PDF。
+3. 询问我的论文中文/英文题目、学院、专业班级、姓名、学号、指导教师姓名及职称，填入 main.tex（保持 style/ujsthesis.cls 原格式不动），重新编译检查封面与目录效果。
+4. 后续协作时，正文统一写在 chapters/ 下、文献维护在 bib/references.bib、插图放在 figures/，每次重要修改后编译检查 PDF 是否有报错或未定义引用。
 ```
 
-输出文件为 `main.pdf`。清理中间文件使用 `make clean`，连同 PDF 一起清理使用 `make cleanall`。也可以运行 `make ENGINE=lualatex` 使用 LuaLaTeX。
+### 方式二：手动使用（本地编译 / GitHub Actions 云端编译）
 
-## 在 Overleaf 上使用
+先点击 `Use this template -> Create a new repository` 创建私有仓库并克隆到本地，再二选一编译：
 
-项目可以直接导入 Overleaf：在本仓库页面选择 `Code -> Download ZIP`，在 Overleaf 新建项目时选择 `Upload Project` 上传 ZIP。导入后把 `main.tex` 设为主文档，把编译器设为 `XeLaTeX`，再点击 `Recompile`。根目录中的 `latexmkrc` 会让 Overleaf 使用 XeLaTeX 和 Biber，目录、交叉引用和参考文献会在需要时自动重复编译。
+- **本地编译**（需 TeX Live 2026+、`xelatex`、`biber`、`make`）：
+  ```bash
+  make                  # 编译生成 main.pdf（XeLaTeX + Biber）
+  make ENGINE=lualatex  # 改用 LuaLaTeX 编译
+  make wordcount        # 统计 chapters/ 下的中文字数与英文词数
+  make clean            # 清理中间文件
+  make cleanall         # 清理中间文件与 main.pdf
+  ```
+- **免装 TeX Live（GitHub Actions 自动编译）**：仓库自带 [`.github/workflows/build.yml`](.github/workflows/build.yml)，推送到自己的私有仓库后会自动编译，到 `Actions -> build` 页面下载 `ujsthesis-pdf` 即可拿到 `main.pdf`。
 
-如果 Overleaf 项目默认使用了 `pdfLaTeX`，需要在 `Menu -> Settings -> Compiler` 中改为 `XeLaTeX`；本模板的中文字体和 `fontspec` 配置不支持 `pdfLaTeX`。模板默认使用 TeX Live 提供的 Fandol 字体，因此不需要上传 Windows 字体文件。导入完成后可以先保留示例内容编译一次，再逐步替换元数据、章节和参考文献。
+## 目录结构
+
+```text
+.
+├── main.tex              # 主文档（封面元数据、摘要与章节入口）
+├── ujsthesis.cls         # 根目录兼容入口（指向 style/ujsthesis.cls）
+├── style/ujsthesis.cls   # 文档类实现（版式、字体、页眉页脚、参考文献样式）
+├── chapters/             # 各章节正文、致谢与附录
+├── bib/references.bib    # BibLaTeX 参考文献数据库
+├── figures/              # 封面校徽/毛笔字与论文插图
+├── scripts/wordcount.py  # 中英文字数统计脚本
+├── .github/workflows/    # GitHub Actions 自动编译配置
+├── Makefile              # 本地构建入口
+└── latexmkrc             # latexmk 编译配置
+```
 
 ## 写作顺序
 
-1. 在 `main.tex` 中填写题目、学院、专业班级、学号、导师、日期、摘要和关键词。
-2. 在 `chapters/` 中替换示例章节；正文每章使用 `\chapter`，二级和三级标题使用 `\section` 与 `\subsection`。
-3. 在 `bib/references.bib` 中维护文献，并在正文使用 `\cite{key}`。文后参考文献由 Biber 按引用顺序生成。
-4. 按学校要求补充图、表、公式、实验数据和附录。提交前检查 PDF 的封面、页眉、页码、目录、参考文献和打印样张。
+1. 在 `main.tex` 中填写题目、学院、专业班级、学号、导师、日期、中英文摘要和关键词。
+2. 在 `chapters/` 中替换示例章节；每章使用 `\chapter`，二、三级标题使用 `\section` 和 `\subsection`。
+3. 在 `bib/references.bib` 中维护文献，正文通过 `\cite{key}` 引用，文后按 GB/T 7714-2015 顺序编码制自动生成参考文献列表。
+4. 补充图表、公式与附录；提交前按学院当年的具体要求核对封面、页眉、页码、参考文献数量（学校通用要求一般不少于 15 篇、外文不少于 2 篇）以及打印效果。
 
-## 格式范围
+## 排版与字体说明
 
-模板实现了 2026 版通用模板中可由 LaTeX 稳定表达的主要规则：A4 页面、中文/英文摘要、原创性声明、目录、章节层级、字体字号、1.5 倍近似行距、页眉、罗马数字前置页码、阿拉伯数字正文页码、GB/T 7714-2015 数字型参考文献、致谢和附录。
+- **已覆盖格式**：A4 页面、封面（内置官方校徽与毛笔字，可在 `main.tex` 中用 `\ujsemblem` / `\ujscalligraphy` 替换，详见 [`figures/README.md`](figures/README.md)）、原创性声明、中英文摘要、目录、三级章节编号、1.5 倍近似行距、页眉、罗马数字前置页码、阿拉伯数字正文页码、GB/T 7714-2015 参考文献、致谢与附录。
+- **默认字体**：中文采用 TeX Live 自带的 Fandol 宋体/黑体，英文与数字采用 TeX Gyre Termes，保证在 Linux、macOS 与 GitHub Actions 环境中开箱即用。若学院要求使用 Windows 原生宋体/黑体与 Times New Roman，可在 `style/ujsthesis.cls` 中修改字体配置并在目标机器上重新核查分页。
+- **适用边界**：学院细则优先于本模板默认值；任务书、评阅表、签字盖章及装订等流程材料需按学院要求另行准备。参考规范说明见 [`docs/reference/README.md`](docs/reference/README.md)。
 
-封面使用了从随项目提供的 Word 模板中直接解析出的江苏大学校徽和“江苏大学”毛笔字 PNG，并为学院、专业、学生和导师字段保留了模板中的横线。摘要首行缩进、目录标题字间距、页码字体、页眉横线以及参考文献—致谢—附录的顺序也按模板说明处理。图片来源和替换方式见 [`figures/README.md`](figures/README.md)，参考文档的用途说明见 [`docs/reference/README.md`](docs/reference/README.md)。
+## 同步上游模板更新（进阶，可选）
 
-学校或学院后续发布的细则优先于本仓库默认值。模板没有替代学院任务书、评阅表、封面盖章和装订要求；这些材料应按学院流程另行准备。
+如果希望后续能通过 `git merge` 同步本模板的格式修复，不要用 `Use this template`，改为先建一个空的私有仓库，再保留共同历史克隆：
 
-附件中的示例说明参考文献通常不少于 15 篇、外文文献不少于 2 篇。本仓库的演示工程只放了少量用于验证 Biber 的示例条目，因此它不是一篇满足送审数量要求的真实论文；提交前需要用自己的文献替换并按学院细则核对数量和外文比例。
+```bash
+git clone https://github.com/Neomelt/UJSThesis.git my-thesis
+cd my-thesis
+git remote rename origin template
+git remote set-url --push template DISABLE
+git remote add origin <你的私有仓库地址>
+git push -u origin main
+```
 
-## 字体说明
+后续执行 `git fetch template && git merge template/main` 即可拉取模板更新。
 
-模板默认使用随 TeX Live 提供的 FandolSong/FandolHei，便于 Linux、Overleaf 等环境构建。英文和数字默认使用 TeX Gyre Termes，作为 Times New Roman 的跨平台替代。若学院要求像素级复刻某台 Windows 电脑上的字体，应在目标机器安装对应字体后重新检查分页。
+## 致谢
 
-## 许可与来源
-
-本项目的类文件为本项目独立编写，参考了所附江苏大学格式模板的公开排版约束。项目结构和构建入口参考了 [TongjiThesis](https://github.com/konichan-7/TongjiThesis)，其上游项目使用 LPPL-1.3c；本项目没有复制其类文件。示例文献仅用于验证构建，不构成论文内容或文献建议。
+项目目录组织与构建工作流参考了 [TongjiThesis](https://github.com/konichan-7/TongjiThesis)。
