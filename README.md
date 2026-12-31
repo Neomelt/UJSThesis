@@ -63,7 +63,8 @@
 ## 排版与字体说明
 
 - **已覆盖格式**：A4 页面、封面（内置官方校徽与毛笔字，可在 `main.tex` 中用 `\ujsemblem` / `\ujscalligraphy` 替换，详见 [`figures/README.md`](figures/README.md)）、原创性声明、中英文摘要、目录、三级章节编号、1.5 倍近似行距、页眉、罗马数字前置页码、阿拉伯数字正文页码、GB/T 7714-2015 参考文献、致谢与附录。
-- **默认字体**：中文采用 TeX Live 自带的 Fandol 宋体/黑体，英文与数字采用 TeX Gyre Termes，保证在 Linux、macOS 与 GitHub Actions 环境中开箱即用。若学院要求使用 Windows 原生宋体/黑体与 Times New Roman，可在 `style/ujsthesis.cls` 中修改字体配置并在目标机器上重新核查分页。
+- **默认字体与 Windows 原生字体**：默认采用 TeX Live 自带的 Fandol 宋体/黑体与 TeX Gyre Termes，保证在 Linux、macOS 与 GitHub Actions 中开箱即用。若需与 Word 导出的 Windows 原生字体（宋体/黑体/楷体/仿宋/Times New Roman）保持一致，只需将 `simsun.ttc`、`simhei.ttf`、`simkai.ttf`、`simfang.ttf`、`times.ttf`、`timesbd.ttf`、`timesi.ttf`、`timesbi.ttf` 放入项目根目录 `fonts/`（已加入 `.gitignore`，不会提交到仓库、也不修改系统字体），模板会自动优先加载。
+- **封面换行与标题控制**：若论文中文题目较长，可在 `main.tex` 中额外配置 `\ujscovertitle{第一行\\第二行}` 单独控制封面换行（例如上窄下宽布局），不影响摘要页的整行标题显示。
 - **适用边界**：学院细则优先于本模板默认值；任务书、评阅表、签字盖章及装订等流程材料需按学院要求另行准备。参考规范说明见 [`docs/reference/README.md`](docs/reference/README.md)。
 
 ## 同步上游模板更新（进阶，可选）
