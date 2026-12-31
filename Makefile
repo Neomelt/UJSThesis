@@ -1,13 +1,15 @@
 ENGINE ?= xelatex
 MAIN := main.tex
 PDF := main.pdf
+LOCAL_FONTCONF := $(CURDIR)/style/texlive-fonts.conf
+FONTCONFIG_ENV := $(if $(wildcard /usr/share/texmf-dist/fonts/opentype),FONTCONFIG_FILE="$(LOCAL_FONTCONF)",)
 
 .PHONY: all thesis clean cleanall wordcount help FORCE
 
 all thesis: FORCE $(PDF)
 
 $(PDF): FORCE $(MAIN) ujsthesis.cls style/ujsthesis.cls $(wildcard chapters/*.tex) $(wildcard bib/*.bib) $(wildcard figures/*) latexmkrc
-	latexmk -$(ENGINE) -interaction=nonstopmode -file-line-error -synctex=1 $(MAIN)
+	$(FONTCONFIG_ENV) latexmk -$(ENGINE) -interaction=nonstopmode -file-line-error -synctex=1 $(MAIN)
 
 FORCE:
 
